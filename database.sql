@@ -1,0 +1,28 @@
+CREATE DATABASE IF NOT EXISTS visitor_slideshow
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE visitor_slideshow;
+
+CREATE TABLE IF NOT EXISTS visitors (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  visitor_code CHAR(12) NOT NULL UNIQUE,
+  browser_token CHAR(64) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS photos (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  visitor_id BIGINT UNSIGNED NOT NULL,
+  stored_name VARCHAR(100) NOT NULL UNIQUE,
+  original_name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(50) NOT NULL,
+  file_size INT UNSIGNED NOT NULL,
+  consent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  CONSTRAINT fk_photos_visitor FOREIGN KEY (visitor_id)
+    REFERENCES visitors(id) ON DELETE CASCADE,
+  INDEX idx_photos_queue (is_active, created_at, id),
+  INDEX idx_photos_visitor (visitor_id, is_active)
+) ENGINE=InnoDB;
